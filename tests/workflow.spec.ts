@@ -1,6 +1,17 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
 import jsQR from 'jsqr';
+
+async function capture(page: Page, path: string) {
+  await page.evaluate(async () => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    window.scrollTo(0, 0);
+    await document.fonts.ready;
+  });
+  const dismiss = page.getByRole('button', { name: 'Закрыть уведомление', exact: true });
+  if (await dismiss.isVisible()) await dismiss.click();
+  await page.screenshot({ path, fullPage: true, animations: 'disabled' });
+}
 
 test('single QR persists, exports SVG and its actual rendered image decodes', async ({ page }) => {
   await page.goto('/');
@@ -37,7 +48,7 @@ test('combinations, custom tags, edited destination, XLSX archive and immutable 
   await page.getByLabel('Ключ в ссылке', { exact: true }).fill('district');
   await page.getByRole('button', { name: 'Добавить', exact: true }).click();
   await page.getByLabel('Район', { exact: true }).fill('Центр');
-  await page.screenshot({ path: `test-results/${testInfo.project.name}-generator.png`, fullPage: true });
+  await capture(page, `test-results/${testInfo.project.name}-generator.png`);
   await page.getByRole('button', { name: 'Проверить комбинации' }).click();
   await expect(page.getByRole('heading', { name: /Комбинации/ })).toBeVisible();
   await page.getByRole('button', { name: 'Парк · Плакат · Центр', exact: true }).click();
@@ -46,11 +57,11 @@ test('combinations, custom tags, edited destination, XLSX archive and immutable 
   await page.getByRole('button', { name: 'Сохранить изменения', exact: true }).click();
   await page.getByRole('button', { name: 'Сохранить 4 QR', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Поделиться', exact: true })).toBeEnabled();
-  await page.screenshot({ path: `test-results/${testInfo.project.name}-campaign.png`, fullPage: true });
+  await capture(page, `test-results/${testInfo.project.name}-campaign.png`);
   if (testInfo.project.name === 'chromium') {
     for (const width of [768, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1024 });
-      await page.screenshot({ path: `test-results/campaign-${width}.png`, fullPage: true });
+      await capture(page, `test-results/campaign-${width}.png`);
       const geometry = await page.evaluate(() => ({ viewport: window.innerWidth, width: document.documentElement.scrollWidth, scrollX: window.scrollX, bodyWidth: document.body.scrollWidth, outside: [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > window.innerWidth + 1).map(el => ({ tag: el.tagName, className: el.className, right: el.getBoundingClientRect().right, width: el.clientWidth, scroll: el.scrollWidth })).slice(0, 16) }));
       expect(geometry.width <= geometry.viewport, JSON.stringify(geometry)).toBe(true);
     }
@@ -98,12 +109,12 @@ test('home and campaign remain within viewport and retain their main controls', 
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Создать QR', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.screenshot({ path: `test-results/${testInfo.project.name}-home.png`, fullPage: true });
+  await capture(page, `test-results/${testInfo.project.name}-home.png`);
   if (testInfo.project.name === 'chromium') {
     for (const width of [768, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1024 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      await page.screenshot({ path: `test-results/home-${width}.png`, fullPage: true });
+      await capture(page, `test-results/home-${width}.png`);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
   }
@@ -111,5 +122,5 @@ test('home and campaign remain within viewport and retain their main controls', 
   await page.getByRole('button', { name: 'Создать QR', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Скачать архив', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.screenshot({ path: `test-results/${testInfo.project.name}-project.png`, fullPage: true });
+  await capture(page, `test-results/${testInfo.project.name}-project.png`);
 });

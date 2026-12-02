@@ -22,13 +22,13 @@ export function QRTable({ project, rows, selected, setSelected, readOnly, edit, 
   };
   return <>
     <div className="table-scroll qr-table-scroll" role="region" aria-label="Таблица QR-кодов" tabIndex={0}><table className="qr-table"><thead><tr>
-      <th className="checkbox-cell"><input type="checkbox" aria-label="Выбрать все найденные QR-коды" checked={allSelected} ref={node => { if (node) node.indeterminate = !allSelected && rows.some(row => selected.has(row.id)); }} onChange={() => { const next = new Set(selected); rows.forEach(row => allSelected ? next.delete(row.id) : next.add(row.id)); setSelected(next); }} /></th>
+      <th className="checkbox-cell"><label className="checkbox-hit"><input type="checkbox" aria-label="Выбрать все найденные QR-коды" checked={allSelected} ref={node => { if (node) node.indeterminate = !allSelected && rows.some(row => selected.has(row.id)); }} onChange={() => { const next = new Set(selected); rows.forEach(row => allSelected ? next.delete(row.id) : next.add(row.id)); setSelected(next); }} /></label></th>
       <th>Название QR</th><th>Локация</th><th>Креатив / размещение</th><th>Итоговая ссылка</th><th><span className="sr-only">Действия</span></th>
     </tr></thead><tbody>{visible.map(row => {
       const tags = Object.entries(row.tags);
       const target = finalUrl(project, row);
       return <tr key={row.id} className={selected.has(row.id) ? 'selected-row' : ''}>
-        <td className="checkbox-cell"><input type="checkbox" aria-label={`Выбрать ${row.name}`} checked={selected.has(row.id)} onChange={() => toggle(row.id)} /></td>
+        <td className="checkbox-cell"><label className="checkbox-hit"><input type="checkbox" aria-label={`Выбрать ${row.name}`} checked={selected.has(row.id)} onChange={() => toggle(row.id)} /></label></td>
         <td className="qr-name-cell"><button className="row-name" onClick={() => edit(row)}>{row.name}</button><span className="table-subline">{tags.length ? `${tags.length} ${tags.length === 1 ? 'метка' : tags.length < 5 ? 'метки' : 'меток'}` : 'Без меток'}{row.destination ? ' · Свой адрес' : ''}</span></td>
         <td>{row.tags.location || <span className="muted">—</span>}</td>
         <td>{row.tags.creative || <span className="muted">—</span>}{row.tags.placement && <span className="table-subline">{row.tags.placement}</span>}</td>

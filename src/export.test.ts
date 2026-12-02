@@ -5,6 +5,16 @@ import { createProject, fileName, finalUrl, generateCombinations } from './domai
 import { buildArchive } from './export';
 
 describe('ZIP export', () => {
+  it('builds the full supported 500-QR archive', async () => {
+    const project = createProject('Большой набор', 'https://example.org/', false);
+    project.rows = generateCombinations(project, { location: Array.from({ length: 100 }, (_, i) => `Локация ${i}`).join(','), creative: 'А,Б,В,Г,Д' });
+    const files = unzipSync(await buildArchive(project, project.rows));
+    expect(Object.keys(files).filter(name => name.endsWith('.svg'))).toHaveLength(500);
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(new Uint8Array(files['index.xlsx']).buffer);
+    expect(workbook.getWorksheet('QR-коды')!.rowCount).toBe(501);
+  }, 20_000);
+
   it('exports the chosen SVGs and an XLSX index with exact tags, filenames and full hyperlinks', async () => {
     const project = createProject('Кампания', 'https://example.org/page?existing=yes#anchor', false);
     project.rows = generateCombinations(project, { utm_source: 'qr', location: 'Парк, Метро', creative: 'Афиша' });
