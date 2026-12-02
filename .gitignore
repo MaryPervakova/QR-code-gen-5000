@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+test-results/
+playwright-report/
+.taste-skill/
+.impeccable/
+.DS_Store
+*.tsbuildinfo

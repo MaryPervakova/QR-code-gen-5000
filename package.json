@@ -1,0 +1,37 @@
+{
+  "name": "qr-code-gen-5000",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "tsc -b --pretty false"
+  },
+  "dependencies": {
+    "ic-kit": "git+https://github.com/icdesign-bt/ic-kit.git#v0.2.0",
+    "react": "19.2.5",
+    "react-dom": "19.2.5",
+    "qrcode": "^1.5.4",
+    "fflate": "^0.8.2",
+    "exceljs": "^4.4.0",
+    "lz-string": "^1.5.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^22.15.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "~5.9.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4",
+    "jsqr": "^1.4.0",
+    "@types/pngjs": "^6.0.5",
+    "pngjs": "^7.0.0"
+  }
+}
