@@ -80,7 +80,8 @@ test('combinations, custom tags, edited destination, XLSX archive and immutable 
   await page.getByRole('button', { name: 'Отмена', exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Скачать архив', exact: true }).click();
-  expect((await download).suggestedFilename()).toBe('Городская кампания.zip');
+  // Linux WebKit replaces spaces in suggested download names with underscores.
+  expect((await download).suggestedFilename()).toMatch(/^Городская[ _]кампания\.zip$/);
 
   const context = await browser.newContext();
   const viewer = await context.newPage();
